@@ -29,5 +29,5 @@ TOML plugin file
 
 1. Add a variant to `Check` in `types.rs`
 2. Add the match arm in `DeclarativeValidator::eval_rule()` in `eval.rs`
-3. Use it in a plugin TOML file under `plugins/`
+3. Use it in a plugin TOML file under `crates/agentlint-plugins/plugins/`
 4. Add a test in `tests.rs`

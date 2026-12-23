@@ -224,7 +224,7 @@ agentlint/
     agentlint-docs/          # Docs frontmatter schema validation, --infer-schema,
                              #   --emit-schema, SchemaRegistry
     agentlint-plugins/       # Embedded declarative TOML plugin definitions
-  plugins/                   # TOML plugin files (compiled into the binary)
+      plugins/               # TOML plugin files (compiled into the binary)
 ```
 
 ## Development

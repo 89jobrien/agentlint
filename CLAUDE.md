@@ -22,7 +22,7 @@ across two very different mechanisms — this split is the most important fact a
 - **Rust behavioral modules** (compiled in): Claude Code, Cursor, and Looprs get hand-written
   validators as Rust modules under `agentlint-core/src/behavioral/`.
 - **Declarative TOML plugins**: Codex, OpenCode, Gemini, Pi, and Maestro-docs are _not_ Rust code
-  at all — they're TOML rule files in the top-level `plugins/` directory, interpreted by the
+  at all — they're TOML rule files in `crates/agentlint-plugins/plugins/`, interpreted by the
   declarative plugin engine in `agentlint-plugins`.
 
 ```text
@@ -39,8 +39,8 @@ agentlint/
     agentlint-frontmatter/         # Shared YAML frontmatter parser (nom-based)
     agentlint-docs/                # Docs: frontmatter schema validation, --infer-schema,
                                    #   --emit-schema, SchemaRegistry
-    agentlint-plugins/             # Declarative TOML plugin engine (embeds/loads plugins/*.toml)
-  plugins/                         # TOML plugin definitions, one per declarative agent:
+    agentlint-plugins/             # Declarative TOML plugin engine (embeds plugins/*.toml)
+      plugins/                     # TOML plugin definitions, one per declarative agent:
                                    #   agentlint.codex.toml, .opencode.toml, .gemini.toml,
                                    #   .pi.toml, .maestro-docs.toml, plus .claude.toml and
                                    #   .cursor.toml (declarative supplements to the Rust modules)
@@ -73,10 +73,11 @@ parser and require `name` and `description` fields. Hooks check shebang + execut
 uses `serde_json` and validates known top-level keys. `mcp` validates MCP server config; `meta`
 covers cross-cutting/meta-level checks.
 
-### Declarative plugins (`agentlint-plugins` + `plugins/`)
+### Declarative plugins (`agentlint-plugins`)
 
 Codex, OpenCode, Gemini, Pi, and Maestro-docs have no Rust validator — their rules live entirely
-as TOML in `plugins/*.toml` and are interpreted at runtime by the engine in `agentlint-plugins`.
+as TOML in `crates/agentlint-plugins/plugins/*.toml` and are interpreted at runtime by the engine
+in `agentlint-plugins`.
 Adding support for a new simple agent format means writing a TOML file, not a crate.
 
 ## Key dependencies

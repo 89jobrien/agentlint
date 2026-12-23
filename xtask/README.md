@@ -60,8 +60,9 @@ printed to stdout.
 cargo xtask detect-changes origin/main
 ```
 
-Classification is path-based. The root `Cargo.toml` and `Cargo.lock` count as core; plugin crate or
-`plugins/` changes count as plugins; root Markdown counts as docs. Unclassified paths are ignored.
+Classification is path-based. The root `Cargo.toml` and `Cargo.lock` count as core;
+`crates/agentlint-plugins/` changes count as plugins; root Markdown counts as docs. Unclassified
+paths are ignored.
 
 ## Versioning, publishing, and release
 

@@ -59,7 +59,7 @@ pub fn classify_path(path: &str) -> Option<Area> {
         Some(Area::Core)
     } else if path.starts_with("crates/agentlint-frontmatter/") {
         Some(Area::Frontmatter)
-    } else if path.starts_with("crates/agentlint-plugins/") || path.starts_with("plugins/") {
+    } else if path.starts_with("crates/agentlint-plugins/") {
         Some(Area::Plugins)
     } else if path.starts_with("xtask/") {
         Some(Area::Xtask)
@@ -170,7 +170,10 @@ mod tests {
             classify_path("crates/agentlint-plugins/src/lib.rs"),
             Some(Area::Plugins)
         );
-        assert_eq!(classify_path("plugins/claude.toml"), Some(Area::Plugins));
+        assert_eq!(
+            classify_path("crates/agentlint-plugins/plugins/claude.toml"),
+            Some(Area::Plugins)
+        );
     }
 
     #[test]
@@ -211,7 +214,7 @@ mod tests {
     fn changeset_folds_multiple_paths() {
         let paths = [
             "crates/agentlint-core/src/lib.rs",
-            "plugins/claude.toml",
+            "crates/agentlint-plugins/plugins/claude.toml",
             "docs/plans/2026-05-15-agentlint.md",
         ];
         let mut cs = ChangeSet::default();

@@ -4,7 +4,7 @@ use super::*;
 use crate::Validator;
 use std::path::Path;
 
-const LOOPRS_TOML: &str = include_str!("../../../../plugins/agentlint.looprs.toml");
+const LOOPRS_TOML: &str = include_str!("../../../agentlint-plugins/plugins/agentlint.looprs.toml");
 
 #[test]
 fn looprs_toml_parses() {
@@ -193,7 +193,7 @@ fn agent_json_missing_version_warns() {
 
 // Claude plugin tests
 
-const CLAUDE_TOML: &str = include_str!("../../../../plugins/agentlint.claude.toml");
+const CLAUDE_TOML: &str = include_str!("../../../agentlint-plugins/plugins/agentlint.claude.toml");
 
 #[test]
 fn claude_toml_parses() {
@@ -361,7 +361,8 @@ fn claude_skills_name_too_long_errors() {
 
 // Handoff plugin tests
 
-const HANDOFF_TOML: &str = include_str!("../../../../plugins/agentlint.handoff.toml");
+const HANDOFF_TOML: &str =
+    include_str!("../../../agentlint-plugins/plugins/agentlint.handoff.toml");
 
 fn handoff_validator() -> Box<dyn Validator> {
     let mut validators = validators_from_str(HANDOFF_TOML).unwrap();

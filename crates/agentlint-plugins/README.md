@@ -6,8 +6,8 @@ an adapter around `agentlint_core::declarative`; it contains no independent rule
 ## Workspace role
 
 The workspace no longer needs one Rust crate per supported harness. Structural rules live in
-`plugins/*.toml`, complex checks live in `agentlint_core::behavioral`, and this crate turns TOML
-into `Box<dyn Validator>` values for the CLI.
+`crates/agentlint-plugins/plugins/*.toml`, complex checks live in `agentlint_core::behavioral`, and
+this crate turns TOML into `Box<dyn Validator>` values for the CLI.
 
 ```rust
 let mut validators = agentlint_plugins::all_validators();
@@ -17,7 +17,7 @@ validators.extend(external);
 
 ## Build-time embedding
 
-`build.rs` scans the workspace's `plugins/` directory for every `.toml` file, sorts entries by file
+`build.rs` scans this crate's `plugins/` directory for every `.toml` file, sorts entries by file
 name, and generates `OUT_DIR/builtin_plugins.rs`. Each generated entry uses `include_str!` with the
 canonical source path. Cargo reruns the build script when the directory or an individual plugin
 changes.
@@ -106,7 +106,7 @@ cross-file state, command semantics, or other behavior.
 
 ## Adding or changing a plugin
 
-1. Add or edit `plugins/agentlint.<name>.toml`.
+1. Add or edit `crates/agentlint-plugins/plugins/agentlint.<name>.toml`.
 2. Use existing check names and provide stable rule IDs, messages, severities, and difficulties.
 3. Add native behavior under `agentlint_core::behavioral` only when declarative checks are
    insufficient, then assemble that validator in the CLI.

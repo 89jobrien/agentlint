@@ -72,7 +72,8 @@ high-level narrative.
 
 #### Handoff plugin (implemented, unreleased)
 
-`.ctx/HANDOFF.*.yaml` is validated by `plugins/agentlint.handoff.toml` against `hj`'s serde
+`.ctx/HANDOFF.*.yaml` is validated by `crates/agentlint-plugins/plugins/agentlint.handoff.toml`
+against `hj`'s serde
 models: schema types, item ids (unique + sequential), dates, commit references, log entries,
 and completed/parked items. `.state.yaml` / `.state.json` files are skipped. Canonical
 formatting (`--fix`) is still open.

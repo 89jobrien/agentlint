@@ -3,7 +3,9 @@ use std::{env, fs};
 
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
-    let plugins_dir = Path::new(&manifest_dir).join("../../plugins");
+    // Plugin TOMLs live inside this crate so the published package is
+    // self-contained; packaging never includes files outside the crate root.
+    let plugins_dir = Path::new(&manifest_dir).join("plugins");
     let out_dir = env::var("OUT_DIR").unwrap();
 
     println!("cargo::rerun-if-changed={}", plugins_dir.display());

@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 /// Registers the handoff behavioral functions used by `check = "custom"`
-/// rules in `plugins/agentlint.handoff.toml`.
+/// rules in `crates/agentlint-plugins/plugins/agentlint.handoff.toml`.
 pub fn register(m: &mut HashMap<&'static str, BehavioralFn>) {
     m.insert("handoff_schema", schema::validate);
     m.insert("handoff_item_ids", items::validate_ids);

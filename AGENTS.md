@@ -44,8 +44,8 @@ agentlint/
 │   ├── agentlint-frontmatter/# YAML frontmatter parser (nom-based)
 │   ├── agentlint-docs/      # Doc validator: frontmatter + schema registry
 │   └── agentlint-plugins/   # Embedded TOML plugin definitions
+│       └── plugins/         # Per-agent TOML plugin files
 ├── xtask/                   # Custom build scripts (not in use)
-├── plugins/                 # Per-agent TOML plugin files
 ├── .cargo/config.toml       # Cargo config (profile overrides)
 ├── deny.toml                # Dependency audit rules
 ├── rustqual.toml            # Code quality metrics config

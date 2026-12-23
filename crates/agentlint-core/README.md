@@ -143,7 +143,8 @@ field predicates. The CLI assembles these native validators alongside declarativ
 - `cursor::CursorValidator` handles behavioral Cursor rule checks;
 - `handoff` registers named functions (`handoff_schema`, `handoff_item_ids`,
   `handoff_sequential_ids`, `handoff_terminal_items`, `handoff_dates`, `handoff_commit_refs`,
-  `handoff_log_entries`) used by `plugins/agentlint.handoff.toml`; the schema mirrors `hj`, the
+  `handoff_log_entries`) used by `crates/agentlint-plugins/plugins/agentlint.handoff.toml`; the
+  schema mirrors `hj`, the
   Rust handoff CLI;
 - looprs exposes validators for commands, hooks, skills, agents, rules, config, and `*.agent.json`.
 
