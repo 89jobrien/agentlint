@@ -1,4 +1,5 @@
 /target/
+.mise.local.toml
 .env
 .env.keys
 *.profraw
