@@ -1072,11 +1072,7 @@ mod tests {
         let schema_path = dir.path().join("custom.json");
         std::fs::write(&schema_path, r#"{"doctypes": ["note"]}"#).unwrap();
         let toml_path = dir.path().join(".agentlint.toml");
-        std::fs::write(
-            &toml_path,
-            format!("[docs]\nschema_file = \"custom.json\"\n"),
-        )
-        .unwrap();
+        std::fs::write(&toml_path, "[docs]\nschema_file = \"custom.json\"\n").unwrap();
         let schema = DocsSchema::from_config_path(&toml_path).unwrap();
         assert_eq!(schema.doctypes, vec!["note"]);
     }

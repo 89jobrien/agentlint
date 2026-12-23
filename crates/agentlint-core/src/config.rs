@@ -182,13 +182,13 @@ mod tests {
     #[test]
     fn invalid_toml_returns_err() {
         let f = write_toml("not = [valid toml\n");
-        assert!(matches!(load_config(f.path()), Err(_)));
+        assert!(load_config(f.path()).is_err());
     }
 
     #[test]
     fn unknown_difficulty_returns_err() {
         let f = write_toml("[agentlint]\ndifficulty = \"medium\"\n");
-        assert!(matches!(load_config(f.path()), Err(_)));
+        assert!(load_config(f.path()).is_err());
     }
 
     #[test]

@@ -150,7 +150,7 @@ mod tests {
             .collect()
     }
 
-    fn refs<'a>(files: &'a [(std::path::PathBuf, String)]) -> Vec<(&'a Path, &'a str)> {
+    fn refs(files: &[(std::path::PathBuf, String)]) -> Vec<(&Path, &str)> {
         files
             .iter()
             .map(|(p, s)| (p.as_path(), s.as_str()))

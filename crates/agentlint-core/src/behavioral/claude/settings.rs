@@ -775,10 +775,7 @@ mod tests {
     fn hooks_too_many_per_matcher_is_warning() {
         // 8 hooks on one matcher should warn
         let hook = r#"{"type":"command","command":"/usr/bin/x"}"#;
-        let hooks_arr = std::iter::repeat(hook)
-            .take(8)
-            .collect::<Vec<_>>()
-            .join(",");
+        let hooks_arr = std::iter::repeat_n(hook, 8).collect::<Vec<_>>().join(",");
         let src =
             format!(r#"{{"hooks":{{"PreToolUse":[{{"matcher":"Bash","hooks":[{hooks_arr}]}}]}}}}"#);
         let diags = SettingsValidator::validate(Path::new(PATH), &src);
