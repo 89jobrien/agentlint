@@ -37,6 +37,7 @@ The current workspace plugin set is:
 | `opencode`     | `AGENTS.md` and JSON checks for `opencode.json`.                           |
 | `pi`           | Markdown quality checks for `AGENTS.md` and `SYSTEM.md`.                   |
 | `looprs`       | YAML, frontmatter, Markdown, and JSON under `.looprs` plus `*.agent.json`. |
+| `handoff`      | `hj` handoff documents (`.ctx/HANDOFF.*.yaml`), state files skipped.       |
 | `maestro-docs` | Markdown checks for Maestro feature-oriented documentation directories.    |
 
 Because discovery is automatic, this table describes the checked-out tree rather than defining the
@@ -94,7 +95,8 @@ list. Rule IDs conventionally use `<plugin>/<category>/<slug>` because configura
 output expose them directly.
 
 Constants are TOML arrays referenced as `$constant_name`. Unknown or non-array constants resolve to
-an empty value list. `skip_filenames` compares final path components case-insensitively.
+an empty value list. `skip_filenames` compares final path components case-insensitively;
+`skip_patterns` matches them with agentlint's minimal glob language (e.g. `*.state.yaml`).
 `frontmatter_optional` skips files with no fence but still permits an unclosed-fence rule to report
 a malformed fence.
 

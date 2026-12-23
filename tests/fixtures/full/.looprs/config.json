@@ -1,0 +1,34 @@
+{
+  "defaults": {
+    "max_context_tokens": 8192,
+    "temperature": 0.2,
+    "timeout_seconds": 120
+  },
+  "file_references": {
+    "allowed_extensions": ["rs", "toml", "md", "yaml"],
+    "max_size_mb": 10,
+    "prefix": "@"
+  },
+  "pipeline": {
+    "enabled": true,
+    "log_dir": ".looprs/agent_logs/",
+    "checks": {
+      "run_build": true,
+      "run_tests": false,
+      "run_lint": true
+    }
+  },
+  "agents": {
+    "context_sharing": true,
+    "max_parallel": 3,
+    "orchestration": "sequential",
+    "fs_mode": "write"
+  },
+  "paths": {
+    "agents": ".looprs/agents",
+    "commands": ".looprs/commands",
+    "hooks": ".looprs/hooks",
+    "rules": ".looprs/rules",
+    "skills": ".looprs/skills"
+  }
+}

@@ -517,6 +517,7 @@ fn categorize_path(path: &Path) -> String {
         (&[".cursor/rules"], "cursor-rules"),
         (&["opencode.json"], "opencode"),
         (&["docs/"], "docs"),
+        (&[".ctx/HANDOFF", "HANDOFF."], "handoff"),
         (&["agent.json"], "agent-json"),
     ];
     for (patterns, label) in rules {

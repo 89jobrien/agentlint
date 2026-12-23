@@ -1,0 +1,4 @@
+# House Rules
+
+- Prefer explicit error handling over `unwrap`.
+- Keep public APIs documented.

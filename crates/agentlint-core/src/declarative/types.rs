@@ -24,6 +24,10 @@ pub struct ValidatorDef {
     pub format: Format,
     #[serde(default)]
     pub skip_filenames: Vec<String>,
+    /// File-name globs to skip (e.g. `*.state.yaml`). Matched against the
+    /// final path component with agentlint's minimal glob language.
+    #[serde(default)]
+    pub skip_patterns: Vec<String>,
     /// When true, frontmatter is optional — files without `---` are silently
     /// skipped rather than producing parse errors.
     #[serde(default)]

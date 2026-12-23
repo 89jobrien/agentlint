@@ -6,6 +6,7 @@
 
 pub mod claude;
 pub mod cursor;
+pub mod handoff;
 pub mod looprs;
 
 use crate::Diagnostic;
@@ -26,6 +27,7 @@ pub fn registry() -> &'static HashMap<&'static str, BehavioralFn> {
         let mut m = HashMap::new();
         claude::register(&mut m);
         cursor::register(&mut m);
+        handoff::register(&mut m);
         looprs::register(&mut m);
         m
     })

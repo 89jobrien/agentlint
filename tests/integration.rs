@@ -2,10 +2,11 @@
 //! dispatched through `agentlint_core::run()` with the full validator set.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use agentlint_core::behavioral::{claude, cursor, looprs};
 use agentlint_core::{RunConfig, Validator, run};
+use agentlint_docs::{DocsSchema, DocsValidator};
 use tempfile::TempDir;
 
 /// Assemble the same native validators as main.rs (minus docs).
@@ -23,6 +24,8 @@ fn validators() -> Vec<Box<dyn Validator>> {
     ];
     // Include declarative plugin validators (codex, gemini, pi, opencode, etc.)
     v.extend(agentlint_plugins::all_validators());
+    // Docs frontmatter schema validation.
+    v.push(Box::new(DocsValidator::new(DocsSchema::default())));
     v
 }
 
@@ -147,7 +150,7 @@ fn binary_file_in_matched_path_is_skipped() {
     let agent_dir = root.join(".claude/agents");
     fs::create_dir_all(&agent_dir).unwrap();
     // Write non-UTF-8 bytes — the runner should skip this file.
-    fs::write(agent_dir.join("binary.md"), &[0xFF, 0xFE, 0x00, 0x01, 0x80]).unwrap();
+    fs::write(agent_dir.join("binary.md"), [0xFF, 0xFE, 0x00, 0x01, 0x80]).unwrap();
 
     let validators = validators();
     let config = RunConfig::default();
@@ -180,5 +183,150 @@ fn unrecognised_file_is_ignored() {
     assert_eq!(
         result.files_checked, 0,
         "no matched files should be checked"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Full fixture corpus
+// ---------------------------------------------------------------------------
+
+/// The complete, valid harness tree under `tests/fixtures/full`.
+const FULL_FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/full");
+
+/// Copies the fixture tree so a test can mutate one file without touching the
+/// checked-in corpus. The hook's executable bit is restored on the copy
+/// because some checkouts lose file modes.
+fn fixture_copy() -> (TempDir, PathBuf) {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path().join("fixture");
+    copy_tree(Path::new(FULL_FIXTURE), &root);
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let hook = root.join(".claude/hooks/guard.sh");
+        let mut perms = fs::metadata(&hook).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&hook, perms).unwrap();
+    }
+
+    (dir, root)
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), &target).unwrap();
+        }
+    }
+}
+
+fn lint(root: &Path) -> Vec<agentlint_core::Diagnostic> {
+    run(&[root.to_path_buf()], &validators(), &RunConfig::default()).diagnostics
+}
+
+#[test]
+fn full_fixture_tree_is_clean() {
+    let (_dir, root) = fixture_copy();
+    let diags = lint(&root);
+    assert!(
+        diags.is_empty(),
+        "full fixture should be clean, got: {diags:#?}"
+    );
+}
+
+#[test]
+fn full_fixture_handoff_break_is_reported() {
+    let (_dir, root) = fixture_copy();
+    fs::write(
+        root.join(".ctx/HANDOFF.demo.demo.yaml"),
+        "\
+project: demo
+id: demo
+updated: 2026-04-30
+log:
+  - date: 2026-04-30
+    summary: broke the commit ref
+    commits:
+      - 7516e53
+",
+    )
+    .unwrap();
+
+    let diags = lint(&root);
+    assert!(
+        diags.iter().any(|d| d.rule == "handoff/schema/commit-refs"),
+        "expected handoff commit-refs error, got: {diags:#?}"
+    );
+}
+
+#[test]
+fn full_fixture_settings_break_is_reported() {
+    let (_dir, root) = fixture_copy();
+    fs::write(root.join(".claude/settings.json"), r#"{"theme": "dark"}"#).unwrap();
+
+    let diags = lint(&root);
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.rule == "claude/settings/unknown-key"),
+        "expected settings unknown-key error, got: {diags:#?}"
+    );
+}
+
+#[test]
+fn full_fixture_agent_break_is_reported() {
+    let (_dir, root) = fixture_copy();
+    fs::write(
+        root.join(".claude/agents/reviewer.md"),
+        "---\nname: reviewer\n---\n\n# Reviewer\n\nShort.\n",
+    )
+    .unwrap();
+
+    let diags = lint(&root);
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.rule == "claude/agents/missing-description"),
+        "expected agent missing-description error, got: {diags:#?}"
+    );
+}
+
+#[test]
+fn full_fixture_skill_break_is_reported() {
+    let (_dir, root) = fixture_copy();
+    fs::write(
+        root.join(".claude/skills/security-audit/SKILL.md"),
+        "---\nname: other-name\ndescription: still a valid description here\n---\n\n# Security Audit\n\nEnough body content to avoid the min-content warning.\n",
+    )
+    .unwrap();
+
+    let diags = lint(&root);
+    assert!(
+        diags.iter().any(|d| d.rule == "claude/skills/invalid-name"),
+        "expected skill invalid-name error, got: {diags:#?}"
+    );
+}
+
+#[test]
+fn full_fixture_docs_break_is_reported() {
+    let (_dir, root) = fixture_copy();
+    fs::write(
+        root.join("docs/roadmap.demo.md"),
+        "---\ndoctype: roadmap\nproject: demo\nstatus: active\ncreated: 2026-01-01\nupdated: 2026-04-30\n---\n\n# Demo Roadmap\n",
+    )
+    .unwrap();
+
+    let diags = lint(&root);
+    assert!(
+        diags
+            .iter()
+            .any(|d| d.rule == "docs/frontmatter/missing-title"),
+        "expected docs missing-title error, got: {diags:#?}"
     );
 }

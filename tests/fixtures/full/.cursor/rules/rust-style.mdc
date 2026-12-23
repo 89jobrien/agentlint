@@ -1,0 +1,9 @@
+---
+description: Rust style conventions for this repository
+globs: **/*.rs
+alwaysApply: false
+---
+
+# Rust Style
+
+Keep functions small, run `cargo fmt`, and prefer explicit error handling.

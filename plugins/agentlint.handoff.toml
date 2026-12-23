@@ -1,0 +1,111 @@
+# Declarative plugin: hj handoff document validator
+# Handoff files live at .ctx/HANDOFF.<project>.<repo>.yaml and are owned by
+# hj, the Rust handoff CLI. hj's serde models are the canonical schema:
+# top-level project/id/updated/items/log, flattened extras allowed.
+# Structural rules live here; hj-specific semantics come from the named
+# handoff behavioral functions in agentlint-core.
+
+[plugin]
+name = "handoff"
+prefix = "handoff"
+
+[[validator]]
+id = "handoff"
+patterns = [".ctx/HANDOFF.*.yaml", "HANDOFF.*.yaml"]
+format = "yaml"
+# State files hold HandoffState, not a Handoff document.
+skip_patterns = ["*.state.yaml", "*.state.json"]
+
+[[validator.rules]]
+id = "handoff/schema/empty"
+check = "non-empty"
+severity = "error"
+difficulty = "easy"
+message = "handoff file is empty"
+
+[[validator.rules]]
+id = "handoff/schema/invalid-yaml"
+check = "valid-parse"
+severity = "error"
+difficulty = "easy"
+message = "invalid handoff YAML"
+
+[[validator.rules]]
+id = "handoff/schema/types"
+check = "custom"
+custom_fn = "handoff_schema"
+severity = "error"
+difficulty = "easy"
+message = "handoff schema mismatch"
+
+[[validator.rules]]
+id = "handoff/schema/missing-project"
+check = "field-required"
+field = "project"
+severity = "warning"
+difficulty = "hard"
+message = "missing non-empty 'project' field"
+
+[[validator.rules]]
+id = "handoff/schema/missing-id"
+check = "field-required"
+field = "id"
+severity = "warning"
+difficulty = "hard"
+message = "missing non-empty 'id' field"
+
+[[validator.rules]]
+id = "handoff/schema/missing-updated"
+check = "field-required"
+field = "updated"
+severity = "warning"
+difficulty = "hard"
+message = "missing non-empty 'updated' field"
+
+[[validator.rules]]
+id = "handoff/schema/item-ids"
+check = "custom"
+custom_fn = "handoff_item_ids"
+severity = "error"
+difficulty = "easy"
+message = "invalid handoff item id"
+
+[[validator.rules]]
+id = "handoff/schema/sequential-ids"
+check = "custom"
+custom_fn = "handoff_sequential_ids"
+severity = "warning"
+difficulty = "painful"
+message = "non-sequential handoff item ids"
+
+[[validator.rules]]
+id = "handoff/schema/terminal-items"
+check = "custom"
+custom_fn = "handoff_terminal_items"
+severity = "warning"
+difficulty = "painful"
+message = "completed item in committed handoff"
+
+[[validator.rules]]
+id = "handoff/schema/dates"
+check = "custom"
+custom_fn = "handoff_dates"
+severity = "warning"
+difficulty = "hard"
+message = "malformed handoff date"
+
+[[validator.rules]]
+id = "handoff/schema/commit-refs"
+check = "custom"
+custom_fn = "handoff_commit_refs"
+severity = "error"
+difficulty = "easy"
+message = "malformed commit reference"
+
+[[validator.rules]]
+id = "handoff/schema/log-entries"
+check = "custom"
+custom_fn = "handoff_log_entries"
+severity = "warning"
+difficulty = "hard"
+message = "malformed log entry"

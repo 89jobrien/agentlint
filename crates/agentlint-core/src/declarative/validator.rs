@@ -73,10 +73,10 @@ impl DeclarativeValidator {
         rule: &RuleDef,
         extra: Option<&str>,
     ) -> Diagnostic {
-        let msg = if let Some(extra) = extra {
-            format!("{}: {extra}", rule.message)
-        } else {
-            rule.message.clone()
+        let msg = match extra {
+            Some(extra) if rule.message.is_empty() => extra.to_string(),
+            Some(extra) => format!("{}: {extra}", rule.message),
+            None => rule.message.clone(),
         };
 
         let severity = match rule.severity {
@@ -109,13 +109,18 @@ impl Validator for DeclarativeValidator {
     }
 
     fn validate(&self, path: &Path, src: &str) -> Vec<Diagnostic> {
-        // Check skip_filenames.
+        // Check skip_filenames / skip_patterns.
         if let Some(fname) = path.file_name().and_then(|n| n.to_str())
-            && self
+            && (self
                 .def
                 .skip_filenames
                 .iter()
                 .any(|s| s.eq_ignore_ascii_case(fname))
+                || self
+                    .def
+                    .skip_patterns
+                    .iter()
+                    .any(|p| crate::glob_match(p, fname)))
         {
             return vec![];
         }
@@ -141,6 +146,12 @@ impl Validator for DeclarativeValidator {
         };
 
         for (idx, rule) in self.def.rules.iter().enumerate() {
+            // Custom rules are evaluated separately so a behavioral function
+            // can contribute more than one diagnostic.
+            if matches!(rule.check, Check::Custom) {
+                diags.extend(self.eval_custom(path, src, idx, rule, &parsed));
+                continue;
+            }
             if let Some(d) = self.eval_rule(path, src, idx, rule, &parsed) {
                 diags.push(d);
                 // If the file is empty or unparseable, stop after the first

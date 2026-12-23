@@ -1,0 +1,27 @@
+project: demo
+id: demo
+updated: 2026-04-30
+items:
+  - id: demo-1
+    priority: P1
+    status: open
+    title: Wire the render pass
+    description: |
+      Connect the renderer to the new handoff reader.
+    files:
+      - src/render.rs
+  - id: demo-2
+    priority: P2
+    status: blocked
+    title: Add conformance tests
+    issue: 42
+log:
+  - date: 2026-04-30
+    summary: Shipped the render pass skeleton.
+    commits:
+      - sha: abc1234
+        branch: main
+  - date: "20260429.131508"
+    summary: Legacy timestamp entry still parses.
+    commits:
+      - def5678

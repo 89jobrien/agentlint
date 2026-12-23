@@ -1,0 +1,7 @@
+branch: main
+build: clean
+tests: 143 passed
+notes: State files hold HandoffState, not a Handoff document.
+touched_files:
+  - crates/agentlint-core/src/declarative/validator.rs
+last_log: Full fixture validation passes.

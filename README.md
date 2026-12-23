@@ -34,6 +34,7 @@ $ agentlint
 | Gemini      | `GEMINI.md`                                                                                                                                           |
 | Pi          | `AGENTS.md`, `SYSTEM.md`                                                                                                                              |
 | Looprs      | `.looprs/commands/*.yaml`, `.looprs/hooks/*.yaml`, `.looprs/skills/*.yaml`                                                                            |
+| Handoff     | `.ctx/HANDOFF.*.yaml` (hj schema; `.state.yaml` / `.state.json` skipped)                                                                              |
 | Docs        | `docs/**/*.md` (frontmatter schema)                                                                                                                   |
 
 ## Install
@@ -133,6 +134,21 @@ agentlint --quiet
 - Hooks: `trigger` must be a known event (e.g. `SessionStart`, `PreToolUse`,
   `PostToolUse`)
 
+### Handoff (`.ctx/HANDOFF.*.yaml`)
+
+Handoff documents are owned by `hj`, the Rust handoff CLI; its serde models are the canonical
+schema. Unknown top-level and per-entry fields are allowed (hj preserves them).
+
+- Valid YAML mapping
+- `project`, `id`, and `updated` present and non-empty
+- `updated`, item `completed`, and log `date` values are real dates (`YYYY-MM-DD`, plus
+  legacy `YYYYMMDD.HHMMSS` / `YYYYMMDD:HHMMSS` log dates)
+- Item ids are non-empty and unique; numeric id suffixes have no gaps
+- No `done`, `closed`, or `parked` items in the committed file
+- Log entries have a summary
+- Commits are quoted SHA strings or `{sha, branch}` objects (unquoted hex is rejected)
+- `.state.yaml` / `.state.json` files are skipped
+
 ### Docs (`docs/**/*.md`)
 
 Files without a frontmatter fence are skipped. Files with frontmatter are validated against
@@ -152,7 +168,7 @@ the project doc schema:
 
 ```yaml
 # Inline JSON (single line)
-meta: {"spec": "docs/specs/2026-05-15-agentlint.spec.md", "author": "Joe"}
+meta: { "spec": "docs/specs/2026-05-15-agentlint.spec.md", "author": "Joe" }
 
 # Indented YAML keys (multiline)
 meta:
@@ -226,14 +242,14 @@ cargo clippy --workspace -- -D warnings
 
 Tests follow six dimensions, applied progressively:
 
-| Dimension   | Status  | Coverage                                 |
-| ----------- | ------- | ---------------------------------------- |
-| Unit        | Done    | 353 tests across all crates              |
-| Property    | Partial | `agentlint-frontmatter` kebab-case only  |
-| Fuzz        | Planned | Frontmatter parser, declarative parse    |
-| Conformance | Planned | `Validator` trait contract suite         |
-| Integration | Planned | End-to-end `run()` with temp directory   |
-| Regression  | Ongoing | Bug-fix commits include regression tests |
+| Dimension   | Status  | Coverage                                                               |
+| ----------- | ------- | ---------------------------------------------------------------------- |
+| Unit        | Done    | 353 tests across all crates                                            |
+| Property    | Partial | `agentlint-frontmatter` kebab-case only                                |
+| Fuzz        | Planned | Frontmatter parser, declarative parse                                  |
+| Conformance | Planned | `Validator` trait contract suite                                       |
+| Integration | Done    | End-to-end `run()` over a full harness corpus in `tests/fixtures/full` |
+| Regression  | Ongoing | Bug-fix commits include regression tests                               |
 
 **Property tests** use `proptest`. Run with `cargo nextest run --workspace`.
 Committed `proptest-regressions/` dirs contain found counterexamples -- never

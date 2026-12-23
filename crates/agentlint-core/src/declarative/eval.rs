@@ -209,17 +209,10 @@ impl DeclarativeValidator {
                     ));
                 }
             }
-            Check::Custom => {
-                let fn_name = rule.custom_fn.as_deref()?;
-                if let Some(func) = crate::behavioral::registry().get(fn_name) {
-                    let fields = match parsed {
-                        ParsedContent::Fields(f) => f.clone(),
-                        _ => vec![],
-                    };
-                    let mut results = func(path, src, &fields);
-                    return results.pop();
-                }
-            }
+            // Custom rules are dispatched by `eval_custom` from
+            // `DeclarativeValidator::validate`, which is not limited to one
+            // diagnostic per rule.
+            Check::Custom => {}
             Check::ArrayNonEmpty => {
                 let field = rule.field.as_deref()?;
                 match parsed {
@@ -242,5 +235,35 @@ impl DeclarativeValidator {
             }
         }
         None
+    }
+
+    /// Evaluates a `custom` rule by resolving `custom_fn` in the behavioral
+    /// registry.
+    ///
+    /// Every finding the function returns is re-classified with the TOML
+    /// rule's id, severity, difficulty, and message prefix, so the plugin file
+    /// stays the source of truth for how a check is reported.
+    pub(super) fn eval_custom(
+        &self,
+        path: &Path,
+        src: &str,
+        idx: usize,
+        rule: &RuleDef,
+        parsed: &ParsedContent,
+    ) -> Vec<Diagnostic> {
+        let Some(fn_name) = rule.custom_fn.as_deref() else {
+            return vec![];
+        };
+        let Some(func) = crate::behavioral::registry().get(fn_name) else {
+            return vec![];
+        };
+        let fields = match parsed {
+            ParsedContent::Fields(f) => f.clone(),
+            _ => vec![],
+        };
+        func(path, src, &fields)
+            .into_iter()
+            .map(|finding| self.make_diag(path, idx, rule, Some(&finding.message)))
+            .collect()
     }
 }

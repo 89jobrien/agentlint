@@ -317,7 +317,7 @@ fn claude_meta_no_heading_warns() {
     let validators = validators_from_str(CLAUDE_TOML).unwrap();
     let v = validators
         .iter()
-        .find(|v| v.patterns().iter().any(|p| *p == "CLAUDE.md"))
+        .find(|v| v.patterns().contains(&"CLAUDE.md"))
         .unwrap();
     let diags = v.validate(Path::new("CLAUDE.md"), "Just text, no heading.\n");
     assert!(
@@ -333,7 +333,7 @@ fn claude_meta_too_long_warns() {
     let validators = validators_from_str(CLAUDE_TOML).unwrap();
     let v = validators
         .iter()
-        .find(|v| v.patterns().iter().any(|p| *p == "CLAUDE.md"))
+        .find(|v| v.patterns().contains(&"CLAUDE.md"))
         .unwrap();
     let src = "# Title\n".to_string() + &"line\n".repeat(501);
     let diags = v.validate(Path::new("CLAUDE.md"), &src);
@@ -356,5 +356,107 @@ fn claude_skills_name_too_long_errors() {
     assert!(
         diags.iter().any(|d| d.rule.contains("name-too-long")),
         "expected name-too-long, got: {diags:?}"
+    );
+}
+
+// Handoff plugin tests
+
+const HANDOFF_TOML: &str = include_str!("../../../../plugins/agentlint.handoff.toml");
+
+fn handoff_validator() -> Box<dyn Validator> {
+    let mut validators = validators_from_str(HANDOFF_TOML).unwrap();
+    assert_eq!(validators.len(), 1);
+    validators.pop().unwrap()
+}
+
+#[test]
+fn handoff_toml_parses() {
+    let plugin = load_plugin_str(HANDOFF_TOML).unwrap();
+    assert_eq!(plugin.plugin.name, "handoff");
+    assert_eq!(plugin.plugin.prefix, "handoff");
+    assert_eq!(plugin.validator.len(), 1);
+}
+
+#[test]
+fn handoff_valid_document_is_clean() {
+    let src = "\
+project: demo
+id: demo
+updated: 2026-04-30
+items:
+  - id: demo-1
+    title: Wire the render pass
+    status: open
+log:
+  - date: 2026-04-30
+    summary: did it
+    commits:
+      - sha: abc1234
+        branch: main
+";
+    let diags = handoff_validator().validate(Path::new(".ctx/HANDOFF.demo.demo.yaml"), src);
+    assert!(diags.is_empty(), "unexpected: {diags:?}");
+}
+
+#[test]
+fn handoff_state_file_is_skipped() {
+    let src = "branch: main\nbuild: clean\ntests: passing\n";
+    let diags = handoff_validator().validate(Path::new(".ctx/HANDOFF.demo.demo.state.yaml"), src);
+    assert!(
+        diags.is_empty(),
+        "state files must not be linted: {diags:?}"
+    );
+}
+
+#[test]
+fn handoff_numeric_commit_sha_errors() {
+    let src = "\
+project: demo
+id: demo
+updated: 2026-04-30
+log:
+  - date: 2026-04-30
+    summary: did it
+    commits:
+      - 7516e53
+";
+    let diags = handoff_validator().validate(Path::new(".ctx/HANDOFF.demo.demo.yaml"), src);
+    assert!(
+        diags.iter().any(|d| d.rule == "handoff/schema/commit-refs"),
+        "expected commit-refs error, got: {diags:?}"
+    );
+}
+
+#[test]
+fn handoff_custom_rule_reports_every_finding() {
+    let src = "\
+project: demo
+id: demo
+updated: 2026-04-30
+items: not-a-list
+log: not-a-list
+";
+    let diags = handoff_validator().validate(Path::new(".ctx/HANDOFF.demo.demo.yaml"), src);
+    let schema: Vec<_> = diags
+        .iter()
+        .filter(|d| d.rule == "handoff/schema/types")
+        .collect();
+    assert_eq!(schema.len(), 2, "expected both type errors, got: {diags:?}");
+}
+
+#[test]
+fn handoff_duplicate_item_ids_error() {
+    let src = "\
+project: demo
+id: demo
+updated: 2026-04-30
+items:
+  - id: demo-1
+  - id: demo-1
+";
+    let diags = handoff_validator().validate(Path::new(".ctx/HANDOFF.demo.demo.yaml"), src);
+    assert!(
+        diags.iter().any(|d| d.rule == "handoff/schema/item-ids"),
+        "expected item-ids error, got: {diags:?}"
     );
 }

@@ -1,0 +1,44 @@
+{
+  "version": "2026-05-06.r1",
+  "inputs": [
+    {
+      "name": "task",
+      "type": "text"
+    }
+  ],
+  "runtime_vars": {
+    "provider": {
+      "type": "string",
+      "default": "anthropic"
+    },
+    "model": {
+      "type": "string",
+      "default": "claude-sonnet-4-6"
+    }
+  },
+  "agent_schema": {
+    "type": "object",
+    "properties": {
+      "task_summary": {
+        "type": "string"
+      },
+      "outcome": {
+        "type": "string",
+        "enum": ["success", "partial", "failed", "aborted"]
+      }
+    }
+  },
+  "actions": [
+    {
+      "name": "notify_success",
+      "logic": { "==": [{ "var": "outcome" }, "success"] },
+      "run": [
+        {
+          "kind": "exec",
+          "program": "/usr/bin/env",
+          "args": ["sh", "-c", "echo looprs session complete"]
+        }
+      ]
+    }
+  ]
+}

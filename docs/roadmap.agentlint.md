@@ -4,7 +4,7 @@ doctype: roadmap
 project: agentlint
 status: active
 created: 2026-05-16
-updated: 2026-05-16
+updated: 2026-12-22
 meta: |
   author: Joseph O'Brien
   version: 0.1.0
@@ -69,6 +69,13 @@ high-level narrative.
 ---
 
 ### In progress / planned
+
+#### Handoff plugin (implemented, unreleased)
+
+`.ctx/HANDOFF.*.yaml` is validated by `plugins/agentlint.handoff.toml` against `hj`'s serde
+models: schema types, item ids (unique + sequential), dates, commit references, log entries,
+and completed/parked items. `.state.yaml` / `.state.json` files are skipped. Canonical
+formatting (`--fix`) is still open.
 
 #### Code quality — quick wins (#54 – #57)
 

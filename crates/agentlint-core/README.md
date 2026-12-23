@@ -115,7 +115,8 @@ let validators = validators_from_str(source).expect("valid plugin");
 plugin metadata and one or more `ValidatorDef` values. A validator defines:
 
 - `id`, `patterns`, and one of `yaml`, `json`, `frontmatter`, or `markdown` formats;
-- optional `skip_filenames` and `frontmatter_optional` behavior;
+- optional `skip_filenames`, `skip_patterns` (file-name globs), and `frontmatter_optional`
+  behavior;
 - ordered rules with severity, difficulty, message, and check-specific parameters.
 
 Supported checks are `non-empty`, `valid-parse`, `has-frontmatter`, `frontmatter-closed`,
@@ -126,9 +127,11 @@ YAML. `values` accepts an inline string list or a `$name` reference to a plugin 
 
 Rules execute in declaration order. A failing emptiness, parse, or frontmatter prerequisite stops
 evaluation for that file; other failures accumulate. Declarative diagnostics currently report line
-1, column 1. `custom` resolves a `custom_fn` through `behavioral::registry`; the current Claude,
-Cursor, and looprs register functions add no named entries, so their complex checks are supplied as
-native `Validator` implementations instead.
+1, column 1. `custom` resolves a `custom_fn` through `behavioral::registry` and re-classifies every
+finding with the TOML rule's id, severity, difficulty, and message prefix, so one function can
+contribute several diagnostics. The handoff module registers the first named entries
+(`handoff_schema`, `handoff_item_ids`, `handoff_dates`, ...); Claude, Cursor, and looprs still
+supply their complex checks as native `Validator` implementations.
 
 ## Behavioral validators
 
@@ -138,6 +141,10 @@ field predicates. The CLI assembles these native validators alongside declarativ
 - `claude::ClaudeValidator` dispatches agents, skills, hooks, settings, MCP, and `CLAUDE.md`, and
   performs duplicate-agent-name batch validation;
 - `cursor::CursorValidator` handles behavioral Cursor rule checks;
+- `handoff` registers named functions (`handoff_schema`, `handoff_item_ids`,
+  `handoff_sequential_ids`, `handoff_terminal_items`, `handoff_dates`, `handoff_commit_refs`,
+  `handoff_log_entries`) used by `plugins/agentlint.handoff.toml`; the schema mirrors `hj`, the
+  Rust handoff CLI;
 - looprs exposes validators for commands, hooks, skills, agents, rules, config, and `*.agent.json`.
 
 The public `frontmatter` module is a small parser duplicated inside core to avoid the dependency
